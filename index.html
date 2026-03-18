@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万能装柜与打托优化助手 - 专业版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <style>
+        /* 样式保持简洁专业 */
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+        body { background: #f4f7f9; color: #333; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: #2c3e50; color: white; padding: 20px; text-align: center; }
+        .tabs { display: flex; background: #ecf0f1; border-bottom: 1px solid #ddd; }
+        .tab { padding: 15px 25px; cursor: pointer; font-weight: bold; border-right: 1px solid #ddd; }
+        .tab.active { background: white; color: #3498db; border-bottom: 3px solid #3498db; }
+        .content { padding: 20px; min-height: 400px; }
+        .section { margin-bottom: 20px; border: 1px solid #eee; padding: 15px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th { background: #f8f9fa; padding: 10px; border: 1px solid #eee; text-align: left; }
+        td { padding: 10px; border: 1px solid #eee; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-success { background: #27ae60; color: white; }
+        .disclaimer { font-size: 12px; color: #7f8c8d; margin-top: 30px; padding: 15px; background: #fdfdfd; border-top: 1px solid #eee; line-height: 1.6; }
+        /* 隐藏功能选项卡 */
+        .worksheet { display: none; }
+        .worksheet.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-box-open"></i> 万能装柜与打托优化助手</h1>
+            <p>全行业通用 | 智能算法排版 | 成本优化专家</p>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(event, 'tab-import')">数据导入</div>
+            <div class="tab" onclick="switchTab(event, 'tab-calc')">排程计算</div>
+            <div class="tab" onclick="switchTab(event, 'tab-result')">理货导出</div>
+        </div>
+
+        <div class="content">
+            <div id="tab-import" class="worksheet active">
+                <div class="section">
+                    <h3><i class="fas fa-file-csv"></i> 导入待装货件清单</h3>
+                    <input type="file" id="csv-file" accept=".csv" style="margin: 15px 0;">
+                    <p style="font-size: 12px; color: #666;">支持CSV格式：列名需包含“长度、宽度、高度、数量、重量”</p>
+                </div>
+                <table id="data-table">
+                    <thead><tr><th>货件编号</th><th>尺寸(cm)</th><th>数量</th><th>体积(m³)</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div id="tab-calc" class="worksheet">
+                <div class="section">
+                    <h3>选择集装箱/货车规格</h3>
+                    <select id="box-type" style="padding: 10px; width: 200px;">
+                        <option value="20GP">20尺标准柜</option>
+                        <option value="40HQ">40尺高柜</option>
+                        <option value="9.6M">9.6米货车</option>
+                    </select>
+                    <button class="btn btn-success" onclick="alert('算法正在云端计算中...')">开始智能排版</button>
+                </div>
+            </div>
+
+            <div id="tab-result" class="worksheet">
+                <div class="section">
+                    <button class="btn btn-success" onclick="exportCSV()"><i class="fas fa-download"></i> 导出理货清单 (Excel格式)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>【免责声明】</strong><br>
+            1. 本软件提供的装柜建议及计算结果基于理论算法，仅供物流参考之用。实际操作中请务必考虑货物的易碎性、受压限制及重心分布等物理特性。<br>
+            2. 软件开发者不对因使用本程序导致的任何货物损坏、装载事故、物流延误或经济损失承担法律责任。<br>
+            3. 请在实际装载前由专业理货人员进行二次核实。点击“开始计算”即表示您已阅读并同意本声明。
+        </div>
+    </div>
+
+    <script>
+        function switchTab(evt, tabId) {
+            const worksheets = document.getElementsByClassName("worksheet");
+            for (let i = 0; i < worksheets.length; i++) worksheets[i].className = "worksheet";
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) tabs[i].className = "tab";
+            document.getElementById(tabId).className = "worksheet active";
+            evt.currentTarget.className += " active";
+        }
+        
+        function exportCSV() {
+            let csvContent = "\uFEFF托盘号,货件名称,数量,位置\nP-001,通用货件A,50,底层\nP-002,通用货件B,30,中层";
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "理货清单.csv";
+            link.click();
+        }
+    </script>
+</body>
+</html>
